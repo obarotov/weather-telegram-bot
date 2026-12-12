@@ -133,7 +133,7 @@ async def start(
         return
 
     await chat_message.reply_text(
-        "Welcome to Weather Bot!\n\n"
+        "👋 Welcome to Weather Bot!\n\n"
         "Get current weather information for any city.\n\n"
         "Use /weather <city> to check the weather.\n"
         "Use /help to see available commands."
@@ -270,9 +270,22 @@ def main() -> None:
     app.add_handler(CommandHandler("weather", weather))
     app.add_error_handler(on_error)
 
-    print("Weather Bot is running...")
-
-    app.run_polling()
+    # On Render, Telegram pushes each message to the service's public URL
+    # (a webhook), which also wakes a sleeping free instance. Locally the
+    # bot asks Telegram for new messages itself (polling).
+    render_url = os.getenv("RENDER_EXTERNAL_URL")
+    if render_url:
+        print("Weather Bot is running (webhook)...")
+        app.run_webhook(
+            listen="0.0.0.0",
+            port=int(os.getenv("PORT", "10000")),
+            url_path="telegram",
+            webhook_url=f"{render_url}/telegram",
+            secret_token=os.getenv("WEBHOOK_SECRET"),
+        )
+    else:
+        print("Weather Bot is running (polling)...")
+        app.run_polling()
 
 
 if __name__ == "__main__":
