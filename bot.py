@@ -133,7 +133,7 @@ async def start(
         return
 
     await chat_message.reply_text(
-        "👋 Welcome to Weather Bot!\n\n"
+        "Welcome to Weather Bot!\n\n"
         "Get current weather information for any city.\n\n"
         "Use /weather <city> to check the weather.\n"
         "Use /help to see available commands."
